@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>frpc 配置</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{max-width:42rem;margin:auto;padding:1rem}
+fieldset,section{border:1px solid GrayText;border-radius:.65rem;padding:1rem;margin:1rem 0}
+legend,h2{font-size:1.1rem;font-weight:650}
+h1{font-size:1.6rem} label{display:block;margin:.65rem 0 .15rem}
+input,textarea,button,select{font:inherit;box-sizing:border-box}
+input,textarea{width:100%;padding:.55rem;border:1px solid GrayText;border-radius:.35rem}
+button,select{min-height:44px;padding:.4rem .8rem}
+.secret,.actions{display:flex;gap:.5rem}.actions{flex-wrap:wrap}.secret input{min-width:0}
+textarea,pre{font:14px/1.5 monospace}textarea{min-height:55vh}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#message{overflow-wrap:anywhere}#save{font-weight:bold}
+</style>
+<script defer src="editor.js"></script><script defer src="app.js"></script>
+</head>
+<body><main><h1>frpc 配置</h1>
+<label for="mode">编辑模式</label><select id="mode"><option value="form">表单</option><option value="raw">原始 TOML</option></select>
+<div id="form"><fieldset><legend>服务器</legend><div id="server"></div></fieldset>
+<fieldset><legend>STCP 代理</legend><div id="proxy"></div></fieldset></div>
+<div id="rawPanel" hidden><label for="raw">frpc.toml</label><textarea id="raw" spellcheck="false" autocapitalize="off"></textarea></div>
+<p id="message" role="status"></p>
+<div class="actions"><button id="save" disabled>保存配置</button><button id="restart" disabled>重启 frpc</button><button id="refresh" disabled>刷新状态</button></div>
+<section><h2>运行状态</h2><p id="process">读取中…</p><pre id="logs"></pre></section>
+</main></body></html>

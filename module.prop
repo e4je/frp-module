@@ -1,6 +1,6 @@
 id=frp
 name=FRP Module
-version=v0.72.0
-versionCode=720
+version=v0.72.0-1
+versionCode=721
 author=Lehmaning
 description=Verified frp binaries and a supervised Android boot service

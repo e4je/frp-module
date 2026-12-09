@@ -1,0 +1,15 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const box = vm.createContext({});
+vm.runInContext(fs.readFileSync("webroot/editor.js", "utf8"), box);
+const template = fs.readFileSync("frpc.toml.example", "utf8");
+const source = template.replace('name = "private-service"', 'name = "private-service"  # retain');
+const fields = box.locateFields(source);
+const values = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k,v.value]));
+assert.equal(box.replaceFields(source, fields, values), source);
+values.name = '新 "代理"';
+assert.equal(box.replaceFields(source, fields, values), source.replace('"private-service"', JSON.stringify(values.name)));
+assert.throws(() => box.locateFields(source.replace(/^secretKey.*$/m, "")), /secretKey/);
+assert.throws(() => box.locateFields(source + '\n[[proxies]]\ntype = "stcp"\n'), /STCP/);
+assert.throws(() => box.locateFields(source.replace('type = "tcp"', 'type = """tcp"""')), /多行/);

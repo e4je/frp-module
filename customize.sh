@@ -24,7 +24,11 @@ else
   cp "$MODPATH/frpc.toml.example" "$target" || abort "! Cannot install configuration template"
   ui_print "- Created frpc.toml from template"
 fi
-set_perm_recursive "$MODPATH" 0 0 0755 0644
+set_perm "$MODPATH" 0 0 0755
+set_perm_recursive "$MODPATH/system" 0 0 0755 0644
+for file in module.prop config.sh release.sh webui.sh frpc.toml.example; do
+  set_perm "$MODPATH/$file" 0 0 0644
+done
 for file in service.sh update.sh customize.sh "system/bin/$binary"; do
   set_perm "$MODPATH/$file" 0 0 0755
 done

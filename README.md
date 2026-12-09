@@ -47,6 +47,14 @@ cd /data/adb/modules/frp
 
 With KernelSU you can explicitly invoke its shell, e.g. `ASH_STANDALONE=1 /data/adb/ksu/bin/busybox sh ./update.sh --apply`. After replacement, reboot to activate the new version. To roll back a client update as root, run `mv -f /data/adb/modules/frp/system/bin/frpc.bak /data/adb/modules/frp/system/bin/frpc` and reboot.
 
+## WebUI
+
+Open **Modules → FRP Module → WebUI** in KernelSU or APatch Manager. In Magisk, edit `/data/adb/modules/frp/frpc.toml` as root. The page uses only bundled files and the manager shell bridge.
+
+Form mode edits the server and one unambiguous STCP proxy in place. Use raw TOML mode for complex syntax, missing fields or multiple STCP proxies. Both modes edit the module-local frpc.toml. Keep FRP_CONFIG pointed there to apply edits to the running client. Saving creates a private timestamped .bak alongside the configuration and verifies the written bytes. Reopen the page if another writer has changed the file.
+
+Use **重启 frpc** to activate the saved configuration. **刷新状态** shows module-owned PIDs and recent connection results from frp.log.
+
 ## License
 
 Original module by [Lehmaning](https://github.com/Lehmaning/frp-module). This project is licensed under the MIT License.

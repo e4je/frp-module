@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -17,7 +20,9 @@ jobs:
       run: echo "VERSION=${{ github.ref_name }}" >> $GITHUB_ENV
 
     - name: Build module zip
-      run: zip -r frp-module-${{ env.VERSION }}.zip module.prop *.sh frpc.toml.example README.md
+      run: zip -r frp-module-${{ env.VERSION }}.zip module.prop *.sh frpc.toml.example README.md webroot/
+    - name: Verify archive
+      run: python3 tests/check_zip.py frp-module-${{ env.VERSION }}.zip
 
     - name: Create Release
       uses: softprops/action-gh-release@v1
