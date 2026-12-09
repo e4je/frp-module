@@ -1,63 +1,52 @@
 # FRP Module
 
-This is a Magisk/KernelSU/APatch module that automatically downloads and installs the latest FRP (Fast Reverse Proxy) binary for Android devices, with support for boot auto-start and configurable config file path.
+Magisk, KernelSU and APatch boot service for frpc. Install the module ZIP with your manager. The default installation retrieves frp 0.72.0 from the official fatedier/frp GitHub Release and verifies the archive against its SHA256 manifest.
 
-## Features
+## Android prerequisites
 
-- Automatic download of the latest FRP version during installation
-- Architecture detection (arm64/android_arm64, arm/linux_arm)
-- Boot auto-start via service.sh
-- Configurable config file path via config.sh
-- Supports both FRP client and server modes
-
-## Installation
-
-1. Download the module zip file from the releases page.
-2. Install via Magisk Manager, KernelSU Manager, or APatch Manager.
-3. The module will automatically download the appropriate FRP binary.
+Installation and updates require a TLS-capable Android curl in the manager shell's PATH or at `/data/adb/frp-tools/curl` (preferred if present). Provision a compatible curl and its CA bundle from a trusted source. Keep the helper and its parent directory root-owned and writable only by root. A curl installed inside an app may require that app's runtime libraries. BusyBox wget is not used. curl follows HTTPS redirects to GitHub's asset delivery hosts, rejects HTTP errors and retries failed transfers up to three times total. Check both the installer and the root update shell on your device.
 
 ## Configuration
 
-After installation, edit `/data/adb/modules/frp-module/config.sh` to set your preferences:
+Edit `/data/adb/modules/frp/frpc.toml` as root. On first install the module creates it from `frpc.toml.example`. Upgrades retain the existing TOML. For an earlier INI installation, copy the settings into TOML and review them before rebooting. Replace each angle-bracket placeholder.
 
-```bash
-# FRP config file path
-FRP_CONFIG="/data/local/tmp/frpc.ini"
+```toml
+serverAddr = "<SERVER_ADDRESS>"
+serverPort = 7000
+auth.method = "token"
+auth.token = "<AUTH_TOKEN>"
 
-# Mode: "client" or "server"
-FRP_MODE="client"
+[[proxies]]
+name = "tcp-service"
+type = "tcp"
+localIP = "<LOCAL_ADDRESS>"
+localPort = 8080
+remotePort = 18080
+
+[[proxies]]
+name = "private-service"
+type = "stcp"
+secretKey = "<STCP_SECRET>"
+localIP = "<LOCAL_ADDRESS>"
+localPort = 8081
 ```
 
-## Usage
+The TCP service listens on the server's remote port. For STCP, configure another frpc as a visitor with the matching server name and secret. Set `FRP_CONFIG` in `config.sh` to use another path. For optional server mode, select `FRP_MODE=server`, point `FRP_CONFIG` at your frps TOML and run the updater with `--apply` to install frps.
 
-1. Place your FRP configuration file at the path specified in `config.sh` (default: `/data/local/tmp/frpc.ini`).
-2. Reboot your device or manually start the service.
-3. FRP will start automatically on boot.
+## Operation
 
-## Checking for Updates
+Reboot after configuration. The supervisor waits for boot completion and a default IPv4 or IPv6 route, then starts the module-local binary. It retries exits with a 2–60 second backoff. Check `/data/adb/modules/frp/frp.log` for connection errors. Console output is capped at 1 MiB. Use console logging in frp to send its output there.
 
-Run the update script to check for new versions:
+In a root shell with manager BusyBox applets available (including flock), run:
 
+```sh
+cd /data/adb/modules/frp
+./update.sh           # show installed and official stable versions
+./update.sh --apply   # verify and install the resolved stable version
 ```
-/data/adb/modules/frp-module/update.sh
-```
 
-## Example Config
-
-For client mode (`frpc.ini`):
-
-```
-[common]
-server_addr = your.server.ip
-server_port = 7000
-
-[ssh]
-type = tcp
-local_ip = 127.0.0.1
-local_port = 22
-remote_port = 6000
-```
+With KernelSU you can explicitly invoke its shell, e.g. `ASH_STANDALONE=1 /data/adb/ksu/bin/busybox sh ./update.sh --apply`. After replacement, reboot to activate the new version. To roll back a client update as root, run `mv -f /data/adb/modules/frp/system/bin/frpc.bak /data/adb/modules/frp/system/bin/frpc` and reboot.
 
 ## License
 
-This project is licensed under the MIT License.
+Original module by [Lehmaning](https://github.com/Lehmaning/frp-module). This project is licensed under the MIT License.

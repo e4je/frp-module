@@ -1,6 +1,4 @@
-# FRP Configuration
-# Set your FRP config file path here
-FRP_CONFIG="/data/local/tmp/frpc.ini"
-
-# Set to "client" or "server"
-FRP_MODE="client"
+# MODDIR is set by the installer, updater or supervisor before sourcing.
+FRP_VERSION=0.72.0
+FRP_MODE=client
+FRP_CONFIG="$MODDIR/frpc.toml"

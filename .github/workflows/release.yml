@@ -17,7 +17,7 @@ jobs:
       run: echo "VERSION=${{ github.ref_name }}" >> $GITHUB_ENV
 
     - name: Build module zip
-      run: zip -r frp-module-${{ env.VERSION }}.zip . --exclude=.git --exclude=.github
+      run: zip -r frp-module-${{ env.VERSION }}.zip module.prop *.sh frpc.toml.example README.md
 
     - name: Create Release
       uses: softprops/action-gh-release@v1

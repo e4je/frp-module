@@ -1,0 +1,18 @@
+serverAddr = "<SERVER_ADDRESS>"
+serverPort = 7000
+auth.method = "token"
+auth.token = "<AUTH_TOKEN>"
+
+[[proxies]]
+name = "tcp-service"
+type = "tcp"
+localIP = "<LOCAL_ADDRESS>"
+localPort = 8080
+remotePort = 18080
+
+[[proxies]]
+name = "private-service"
+type = "stcp"
+secretKey = "<STCP_SECRET>"
+localIP = "<LOCAL_ADDRESS>"
+localPort = 8081
