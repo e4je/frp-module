@@ -8,7 +8,10 @@ const message = text => { el("message").textContent = text; };
 function exec(...args) {
   // Only protocol words, hashes, decimal lengths, upload IDs and Base64 cross the shell boundary.
   if (args.some(a => !/^[a-zA-Z0-9./+=]+$/.test(a))) throw Error("无效的桥接参数");
-  const command = 'for b in /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox; do if [ -x "$b" ]; then export ASH_STANDALONE=1; exec "$b" sh /data/adb/modules/frp/webui.sh ' + args.join(" ") + '; fi; done; exit 127';
+  const script = " sh /data/adb/modules/frp/webui.sh " + args.join(" ");
+  const command = "if [ -x /data/adb/ksu/bin/busybox ]; then ASH_STANDALONE=1 /data/adb/ksu/bin/busybox" + script +
+    "; elif [ -x /data/adb/ap/bin/busybox ]; then ASH_STANDALONE=1 /data/adb/ap/bin/busybox" + script +
+    "; else echo BusyBox-unavailable >&2; false; fi";
   return new Promise((resolve, reject) => {
     const key = "frp_callback_" + (++serial);
     window[key] = (errno, stdout, stderr) => {
